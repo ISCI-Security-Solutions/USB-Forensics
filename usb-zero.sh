@@ -8,7 +8,7 @@
 #   in accordance with the terms and conditions as set forth in the
 #       Apache License, Version 2.0 hereafter "the License"
 #            
-#   you hereafter "Licensee" may not use this file except in compliance
+#   You, hereafter "Licensee" may not use this file except in compliance
 #   with the License. Licensee may obtain a copy of the License at
 #
 #       http://www.apache.org/licenses/LICENSE-2.0
@@ -19,26 +19,33 @@
 #   See the License for the specific language governing permissions and
 #   limitations under the License.
 
-set -Eeuo pipefail
+set -euo pipefail
+
+# ANSI Coloring scheme
+ESC="\x1b["
+RESET=$ESC"39;49;00m"
+CYAN=$ESC"33;36m"
+RED=$ESC"31;01m"
+GREEN=$ESC"32;01m
 
 SCRIPT_NAME="$(basename "$0")"
 
 die() {
     echo
-    echo "[!] ERROR: $*" >&2
+    echo "$RED [!] ERROR: $* $RESET" >&2
     exit 1
 }
 
 info() {
-    echo "[*] $*"
+    echo "$CYAN [*] $* $RESET"
 }
 
 ok() {
-    echo "[+] $*"
+    echo "$GREEN [+] $* $RESET"
 }
 
 warn() {
-    echo "[!] $*"
+    echo "$RED [!] $* $RESET"
 }
 
 pause() {
@@ -189,11 +196,13 @@ detect_cpu_vendor() {
     fi
 
     info "CPU vendor: ${CPU_VENDOR}"
-}
+};
 
+
+# Function chevking kernel params an configuration for IOMMU
 check_iommu() {
     echo
-    info "Checking IOMMU support..."
+    ok "Checking IOMMU support..."
 
     local cmdline
     cmdline="$(cat /proc/cmdline)"
@@ -235,6 +244,7 @@ check_iommu() {
     fi
 }
 
+# Config if supported
 configure_grub_iommu() {
     local grub_file="/etc/default/grub"
 
@@ -469,8 +479,8 @@ configure_vfio_controller() {
     echo "Device: $device"
     echo
 
-    warn "The following configuration causes this PCI device"
-    warn "to be claimed by vfio-pci instead of its normal driver."
+    info "The following configuration causes this PCI device"
+    info "to be claimed by vfio-pci instead of its normal driver."
 
     if ! confirm "Create persistent VFIO binding?"; then
         warn "VFIO binding skipped."
@@ -537,6 +547,7 @@ create_libvirt_xml() {
     slot="$(cut -d. -f1 <<< "$rest")"
     function="$(cut -d. -f2 <<< "$rest")"
 
+    # Build XML file
     cat > "$domain" <<EOF
 <domain type='kvm'>
   <name>uz801-research</name>
@@ -781,7 +792,9 @@ main() {
         warn "VM creation will still be possible, but controller ownership"
         warn "may need to be handled manually."
     fi
+    
 
+    # Call virtual machine related functions
     create_vm_directory
     create_vm_disk
 
