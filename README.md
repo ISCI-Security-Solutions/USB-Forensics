@@ -22,3 +22,7 @@ run the risk of becoming vulnerable and unavailable to the host.
 
 You might want to install wireshark in the VM and use modprobe 
 so you can 'usb monitor' data going back and forth.
+
+### Note 3
+
+We may want to standardize code style among scripts in this repo
